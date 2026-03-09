@@ -2,9 +2,16 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
+import os
+from dotenv import load_dotenv
 from sklearn.metrics import mean_squared_error
 from src.data_loader import EconomicDataCollector
 from src.model_engine import ForecastEngine
+
+# --- Initialize Environment ---
+# This looks for your .env file and loads the secrets into memory
+load_dotenv() 
+API_KEY = os.getenv("FRED_API_KEY")
 
 # --- Page Config ---
 st.set_page_config(page_title="EconForecaster Pro", layout="wide")
@@ -18,8 +25,13 @@ def train_model_with_cache(model_name, _engine, X_train, y_train):
 # --- 1. Load Data ---
 if 'data' not in st.session_state:
     with st.spinner("Connecting to Federal Reserve (FRED) & Fetching 25 Years of History..."):
-        # YOUR API KEY
-        collector = EconomicDataCollector(fred_api_key=" YOUR API KEY ") 
+        
+        # Security Check: Prevents the app from crashing if the .env file is missing
+        if not API_KEY:
+            st.error("❌ API Key not found! Please check your .env file.")
+            st.stop()
+            
+        collector = EconomicDataCollector(fred_api_key=API_KEY) 
         raw = collector.collect_all_indicators()
         st.session_state['data'] = raw
         st.success("✅ Connected to Real Data Source! (History loaded from year 2000)")
@@ -142,3 +154,4 @@ else:
     st.info("👈 Select options and click 'Run Forecast'.")
     st.write("### Live Data Feed (Last 5 rows)")
     st.dataframe(df.tail())
+    
