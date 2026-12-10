@@ -4,6 +4,9 @@ A Streamlit app that turns 25 years of US economic data from the Federal Reserve
 
 I built this during my machine learning internship at MNIT Jaipur (June–July 2025). My part was the data pipeline and the dashboard, and I demoed the progress to my mentors every week. The forecasting models were developed under a senior mentor's guidance.
 
+![A what-if shock test in the dashboard](docs/images/shock-test.png)
+<sub>A what-if test. The green line is the normal forecast and the red line shows what happens after a sudden +29% shock in the first month.</sub>
+
 ## What it does
 
 - **Pulls real data:** it fetches eight monthly indicators from the FRED API, going back to 2000: unemployment rate, consumer spending, PCE price growth, retail sales, consumer sentiment, personal income, disposable income and apparel CPI.
@@ -11,7 +14,19 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 - **Checks itself against a simple baseline:** every forecast is scored against "next month = this month", so you can see whether the model actually helps.
 - **Explains its predictions:** for the tree models, a chart shows which past months mattered most.
 - **Runs "what-if" tests:** a slider adds a sudden shock of up to ±50% and shows how the forecast reacts.
-- **Stays up during outages:** if FRED can't be reached, the app falls back to synthetic demo data instead of crashing.
+- **Tells you when the data isn't real:** if FRED doesn't return an indicator, the app fills the gap with synthetic demo data so it keeps running, and shows a warning that names the affected indicators and the reason.
+
+## Screenshots
+
+**Forecast view.** The model's error sits next to the baseline's, so you can tell at a glance whether the model is earning its keep.
+
+![Forecast view with model error, baseline error and next-month prediction](docs/images/forecast.png)
+
+**Controls.** Pick an indicator, a model and how far ahead to forecast.
+
+<img src="docs/images/controls.png" alt="Sidebar controls for indicator, model and forecast length" width="380">
+
+> **About these screenshots:** they come from an early run where FRED didn't return the plotted series, so the app was drawing its built-in demo data. The layout is exactly what you'll see, but with a working API key the lines follow the real indicator. That run is also why the app now warns you whenever demo data is in use.
 
 ## How it works
 
@@ -25,6 +40,7 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 - Each indicator is forecast from its own history only. The other seven are not used as inputs.
 - Longer forecasts build on earlier predictions, so the error grows the further out you go.
+- The app needs a FRED API key to start. Keys are free and take a minute to get.
 
 ## Tech stack
 
@@ -40,10 +56,17 @@ echo "FRED_API_KEY=your_key_here" > .env   # free key: https://fred.stlouisfed.o
 streamlit run app.py
 ```
 
+The `.env` file is git-ignored, so your key stays on your machine.
+
 ## Project structure
 
 ```
 app.py                 Streamlit dashboard
 src/data_loader.py     FRED data collection
 src/model_engine.py    Training, forecasting and evaluation
+docs/images/           Screenshots used in this README
 ```
+
+---
+
+Vishesh Gyanchandani · [LinkedIn](https://www.linkedin.com/in/vishesh-gyanchandanii) · vigyan86@gmail.com
