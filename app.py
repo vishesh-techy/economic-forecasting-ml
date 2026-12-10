@@ -34,9 +34,18 @@ if 'data' not in st.session_state:
         collector = EconomicDataCollector(fred_api_key=API_KEY) 
         raw = collector.collect_all_indicators()
         st.session_state['data'] = raw
-        st.success("✅ Connected to Real Data Source! (History loaded from year 2000)")
+        st.session_state['fallbacks'] = collector.fallbacks
 
 df = st.session_state['data']
+
+# Be upfront when an indicator is running on synthetic demo data instead of FRED
+fallbacks = st.session_state.get('fallbacks', {})
+if fallbacks:
+    details = "; ".join(f"{name}: {reason}" for name, reason in fallbacks.items())
+    st.warning(f"⚠️ Demo data in use for {len(fallbacks)} indicator(s). FRED did not return them, "
+               f"so their charts and forecasts are not real. {details}")
+else:
+    st.success("✅ All indicators loaded from FRED (history from 2000)")
 
 # --- 2. Sidebar Controls ---
 st.sidebar.header("Configuration")
