@@ -18,15 +18,19 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 ## Screenshots
 
+**Start screen.** The most recent rows of data, shown as soon as loading finishes.
+
+![Start screen with the live data feed table](docs/images/live-data-feed.png)
+
 **Forecast view.** The model's error sits next to the baseline's, so you can tell at a glance whether the model is earning its keep.
 
 ![Forecast view with model error, baseline error and next-month prediction](docs/images/forecast.png)
 
-**Controls.** Pick an indicator, a model and how far ahead to forecast.
+**Controls.** Pick an indicator, a model and how far ahead to forecast. Then set a shock, if you want one, and run it.
 
-<img src="docs/images/controls.png" alt="Sidebar controls for indicator, model and forecast length" width="380">
+<img src="docs/images/controls.png" alt="Sidebar controls for indicator, model and forecast length" width="380"> <img src="docs/images/stress-test-controls.png" alt="Shock slider and Run Forecast button" width="380">
 
-> **About these screenshots:** they come from an early run where FRED didn't return the plotted series, so the app was drawing its built-in demo data. The layout is exactly what you'll see, but with a working API key the lines follow the real indicator. That run is also why the app now warns you whenever demo data is in use.
+> **About these screenshots:** they come from an early run where FRED didn't return some of the series, so the app was drawing its built-in demo data for them. You can see the side effect on the start screen, where each month appears twice. The layout is exactly what you'll see, but with a working API key the lines follow the real indicator. That run is why the app now gives each month one row and warns you whenever demo data is in use.
 
 ## How it works
 
@@ -41,6 +45,22 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 - Each indicator is forecast from its own history only. The other seven are not used as inputs.
 - Longer forecasts build on earlier predictions, so the error grows the further out you go.
 - The app needs a FRED API key to start. Keys are free and take a minute to get.
+
+## From development
+
+A few snapshots from while the project was being built.
+
+**Data collector, early run.** Every series reports that it needs a FRED API key and falls back to demo data. The key in the editor is covered.
+
+![Terminal output of an early data collection run](docs/images/dev-terminal-data-collection.png)
+
+**Back to real units.** A notebook step that turns a scaled model output into a real figure, here retail sales, using an example value.
+
+<img src="docs/images/dev-notebook-inverse-scaling.png" alt="Notebook code that inverse-transforms a scaled prediction" width="560">
+
+**Indicator list.** A list of indicators from early in the project. The app today uses the eight FRED series listed above.
+
+<img src="docs/images/dev-indicator-list.png" alt="Table of indicators from early in the project" width="351">
 
 ## Tech stack
 
