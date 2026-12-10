@@ -15,7 +15,7 @@ API_KEY = os.getenv("FRED_API_KEY")
 
 # --- Page Config ---
 st.set_page_config(page_title="EconForecaster Pro", layout="wide")
-st.title("📈 Economic Forecasting Pipeline (Final Year Project)")
+st.title("📈 EconForecaster Pro")
 
 # --- Helper: Production Caching ---
 @st.cache_resource
