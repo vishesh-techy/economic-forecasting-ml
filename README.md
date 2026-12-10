@@ -35,7 +35,7 @@ Python · Pandas · scikit-learn · XGBoost · TensorFlow/Keras · Streamlit · 
 ```bash
 git clone https://github.com/vishesh-techy/economic-forecasting-ml.git
 cd economic-forecasting-ml
-pip install -r requirements.txt python-dotenv
+pip install -r requirements.txt
 echo "FRED_API_KEY=your_key_here" > .env   # free key: https://fred.stlouisfed.org/docs/api/api_key.html
 streamlit run app.py
 ```
