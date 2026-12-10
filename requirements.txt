@@ -7,3 +7,4 @@ tensorflow
 streamlit
 plotly
 matplotlib
+python-dotenv
