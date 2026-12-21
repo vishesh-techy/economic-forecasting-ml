@@ -1,6 +1,6 @@
-# EconForecaster Pro 📈
+# Forecasting US economic indicators with FRED data
 
-A Streamlit app that turns 25 years of US economic data from the Federal Reserve (FRED) into forecasts you can explore and stress-test.
+EconForecaster Pro is a Streamlit app that turns 25 years of US economic data from the Federal Reserve (FRED) into forecasts you can explore and stress-test.
 
 I built this during my machine learning internship at MNIT Jaipur (June–July 2025). My part was the data pipeline and the dashboard, and I demoed the progress to my mentors every week. The forecasting models were developed under a senior mentor's guidance.
 
@@ -9,12 +9,12 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 ## What it does
 
-- **Pulls real data:** it fetches eight monthly indicators from the FRED API, going back to 2000: unemployment rate, consumer spending, PCE price growth, retail sales, consumer sentiment, personal income, disposable income and apparel CPI.
-- **Compares three models:** Random Forest, XGBoost and LSTM. Each one predicts next month from the previous six.
-- **Checks itself against a simple baseline:** every forecast is scored against "next month = this month", so you can see whether the model actually helps.
-- **Explains its predictions:** for the tree models, a chart shows which past months mattered most.
-- **Runs "what-if" tests:** a slider adds a sudden shock of up to ±50% and shows how the forecast reacts.
-- **Tells you when the data isn't real:** if FRED doesn't return an indicator, the app fills the gap with synthetic demo data so it keeps running, and shows a warning that names the affected indicators and the reason.
+- It fetches eight monthly indicators from the FRED API, going back to 2000: unemployment rate, consumer spending, PCE price growth, retail sales, consumer sentiment, personal income, disposable income and apparel CPI.
+- You can pick one of three models: Random Forest, XGBoost or LSTM. Each one predicts next month from the previous six.
+- Every forecast is scored against a simple baseline, "next month = this month", so you can see whether the model actually helps.
+- For the two tree models, a chart shows which past months mattered most to the prediction.
+- A slider adds a sudden shock of up to ±50% so you can see how the forecast reacts.
+- If FRED doesn't return an indicator, the app fills the gap with synthetic demo data so it keeps running, and shows a warning that names the affected indicators and the reason.
 
 ## Screenshots
 
