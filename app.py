@@ -8,16 +8,15 @@ from sklearn.metrics import mean_squared_error
 from src.data_loader import EconomicDataCollector
 from src.model_engine import ForecastEngine
 
-# --- Initialize Environment ---
-# This looks for your .env file and loads the secrets into memory
-load_dotenv() 
+# The FRED key lives in a local .env file (git-ignored)
+load_dotenv()
 API_KEY = os.getenv("FRED_API_KEY")
 
 # --- Page Config ---
 st.set_page_config(page_title="EconForecaster Pro", layout="wide")
 st.title("📈 EconForecaster Pro")
 
-# --- Helper: Production Caching ---
+# Cache trained models so re-running the same settings doesn't retrain
 @st.cache_resource
 def train_model_with_cache(model_name, _engine, X_train, y_train):
     return _engine.train_model(model_name, X_train, y_train)
@@ -26,7 +25,7 @@ def train_model_with_cache(model_name, _engine, X_train, y_train):
 if 'data' not in st.session_state:
     with st.spinner("Connecting to Federal Reserve (FRED) & Fetching 25 Years of History..."):
         
-        # Security Check: Prevents the app from crashing if the .env file is missing
+        # Stop early with a clear message instead of failing on the first FRED call
         if not API_KEY:
             st.error("❌ API Key not found! Please check your .env file.")
             st.stop()
@@ -38,7 +37,7 @@ if 'data' not in st.session_state:
 
 df = st.session_state['data']
 
-# Be upfront when an indicator is running on synthetic demo data instead of FRED
+# Say clearly when an indicator is running on demo data instead of FRED
 fallbacks = st.session_state.get('fallbacks', {})
 if fallbacks:
     details = "; ".join(f"{name}: {reason}" for name, reason in fallbacks.items())
@@ -55,7 +54,6 @@ future_months = st.sidebar.slider("Months to Predict", 1, 24, 12)
 
 st.sidebar.write("---")
 st.sidebar.subheader("⚡ Stress Testing")
-# The new Shock Slider
 shock_percent = st.sidebar.slider("Simulate Market Shock (%)", min_value=-50, max_value=50, value=0, step=1, 
                                   help="Injects a sudden % increase/decrease into the first predicted month to see how the model reacts over time.")
 
@@ -75,13 +73,13 @@ if st.sidebar.button("Run Forecast"):
     
     model = train_model_with_cache(model_name, engine, X_train, y_train)
     
-    status.write("✅ Training Complete" if getattr(model, "_is_cached", False) else "✅ Training Complete!")
+    status.write("✅ Training Complete")
     
     # D. Test Evaluation
     preds = engine.predict(model, model_name, X_test)
     rmse, mae = engine.evaluate(y_test, preds)
     
-    # --- BASELINE COMPARISON ---
+    # Baseline: predict that next month equals this month
     y_test_real = engine.scaler.inverse_transform(y_test.reshape(-1, 1)).flatten()
     naive_preds = y_test_real[:-1]
     y_test_shifted = y_test_real[1:]
@@ -93,21 +91,20 @@ if st.sidebar.button("Run Forecast"):
         naive_rmse = rmse
         improvement = 0.0
 
-    # --- E. FORECAST FUTURE (NORMAL & SHOCKED) ---
+    # E. Forecast ahead, with and without the shock
     future_values = engine.forecast_future(model, model_name, full_data_scaled, steps=future_months)
     
     # Generate Future Dates
     last_date = df.index[-1]
     future_dates = [last_date + pd.DateOffset(months=i+1) for i in range(future_months)]
     
-    # --- VISUAL FIX: Anchor lines to the present day ---
+    # Start the forecast lines at the last real value so they join the history line
     last_actual_value = df[target].iloc[-1]
     plot_future_dates = [last_date] + future_dates
     plot_future_values = [last_actual_value] + list(future_values)
     
     if shock_percent != 0:
         shocked_values = engine.forecast_future(model, model_name, full_data_scaled, steps=future_months, shock_percent=shock_percent)
-        # Anchor the shocked line as well
         plot_shocked_values = [last_actual_value] + list(shocked_values)
         max_deviation = np.max(np.abs(shocked_values - future_values))
     
@@ -134,10 +131,10 @@ if st.sidebar.button("Run Forecast"):
     test_dates = df.index[-len(preds):]
     fig.add_trace(go.Scatter(x=test_dates, y=preds, name='Test Accuracy', line=dict(color='cyan', dash='dot')))
     
-    # Plot Normal Future (Using the anchored arrays)
+    # Normal forecast
     fig.add_trace(go.Scatter(x=plot_future_dates, y=plot_future_values, name='NORMAL FORECAST', line=dict(color='#00FF00', width=4), mode='lines+markers'))
     
-    # Plot Shocked Future (Using the anchored arrays)
+    # Shocked forecast
     if shock_percent != 0:
         fig.add_trace(go.Scatter(x=plot_future_dates, y=plot_shocked_values, name=f'SHOCKED FORECAST ({shock_percent}%)', 
                                  line=dict(color='red', width=3, dash='dash'), mode='lines+markers'))
