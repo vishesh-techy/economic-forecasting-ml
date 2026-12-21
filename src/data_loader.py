@@ -68,7 +68,3 @@ class EconomicDataCollector:
             data_dict[name] = self.get_fred_data(series_id, start_date)
         df = pd.DataFrame(data_dict).ffill()
         return df
-
-    def prepare_lstm_data(self, df):
-        # Deprecated: Logic moved to ForecastEngine, but kept for compatibility
-        return df, None
