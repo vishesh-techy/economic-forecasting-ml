@@ -12,14 +12,13 @@ class ForecastEngine:
     def __init__(self, data):
         self.data = data
         self.scaler = MinMaxScaler()
-        # Tuned to 6 months to react faster to recent trends and shocks
+        # Six months of history per prediction: short enough to pick up recent changes quickly
         self.seq_length = 6
         
     def create_sequences(self, target_col):
-        # 1. Clean data before scaling (Crucial step)
+        # Drop missing months before scaling so no NaNs reach the model
         df = self.data[[target_col]].copy().dropna()
         
-        # Safety check
         if len(df) == 0:
             raise ValueError(f"Target '{target_col}' has no valid data!")
             
@@ -33,7 +32,7 @@ class ForecastEngine:
         return np.array(X), np.array(y), data_scaled
 
     def train_test_split_time(self, X, y, test_size=0.1):
-        # Chronological split to prevent Look-Ahead Bias
+        # Split by time, not at random, so the test months all come after the training months
         split = int(len(X) * (1 - test_size))
         return X[:split], X[split:], y[:split], y[split:]
 
@@ -48,8 +47,7 @@ class ForecastEngine:
                 Dense(1)
             ])
             
-            # --- GRADIENT CLIPPING ---
-            # clipvalue=1.0 prevents the "Exploding Gradient" crash on spiky data
+            # Clip gradients: without it, training sometimes blew up to NaN on spiky series
             optimizer = Adam(learning_rate=0.001, clipvalue=1.0)
             
             model.compile(optimizer=optimizer, loss='mse')
@@ -72,7 +70,7 @@ class ForecastEngine:
         else:
             preds_scaled = model.predict(X_test)
             
-        # Handle cases where model predicts NaN (fallback to 0 or mean)
+        # Replace any NaN predictions with the mean of the rest
         if np.isnan(preds_scaled).any():
             preds_scaled = np.nan_to_num(preds_scaled, nan=np.nanmean(preds_scaled))
             
@@ -81,7 +79,8 @@ class ForecastEngine:
         return self.scaler.inverse_transform(dummy).flatten()
 
     def forecast_future(self, model, model_type, full_data_scaled, steps=6, shock_percent=0.0):
-        """Generates future predictions, injecting a shock into the First Predicted Month."""
+        """Forecast `steps` months ahead, feeding each prediction back in.
+        If shock_percent is set, it is applied to the first forecast month only."""
         future_preds = []
         current_window = full_data_scaled[-self.seq_length:].flatten()
         
@@ -93,34 +92,30 @@ class ForecastEngine:
                 input_seq = current_window[-self.seq_length:].reshape((1, self.seq_length))
                 pred_scaled = model.predict(input_seq)[0]
             
-            # Safety Check: If AI panics and outputs NaN, use the last known value
+            # If the model returns NaN, repeat the last value instead
             if np.isnan(pred_scaled):
                 pred_scaled = current_window[-1]
                 
-            # --- SHOCK INJECTION LOGIC ---
-            # We apply the shock ONLY to the first future prediction (step == 0)
+            # Apply the shock to the first forecast month only
             if shock_percent != 0.0 and step == 0:
-                # 1. Un-scale the prediction to real dollars/percentages
+                # Back to real units, apply the percentage, then scale again
                 dummy = np.zeros((1, 1))
                 dummy[0, 0] = pred_scaled
                 pred_real = self.scaler.inverse_transform(dummy)[0, 0]
                 
-                # 2. Apply the % shock to the prediction
                 shocked_pred_real = pred_real * (1 + (shock_percent / 100.0))
                 
-                # 3. Re-scale it and overwrite the prediction
                 dummy[0, 0] = shocked_pred_real
                 pred_scaled = self.scaler.transform(dummy)[0, 0]
                 
             future_preds.append(pred_scaled)
             
-            # Append the (potentially shocked) prediction to the window for the next step
+            # The next step uses this prediction (shocked or not) as its latest month
             current_window = np.append(current_window, pred_scaled)
             
         return self.scaler.inverse_transform(np.array(future_preds).reshape(-1, 1)).flatten()
 
     def evaluate(self, y_true, y_pred):
-        # Final Safety Check: Ensure no NaNs reach the math part
         if np.isnan(y_pred).any():
             y_pred = np.nan_to_num(y_pred, nan=0.0)
             
