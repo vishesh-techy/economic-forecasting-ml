@@ -1,8 +1,8 @@
 # Forecasting US economic indicators with FRED data
 
-EconForecaster Pro is a Streamlit app that turns 25 years of US economic data from the Federal Reserve (FRED) into forecasts you can explore and stress-test.
+EconForecaster Pro is a Streamlit app. It takes 25 years of US economic data from the Federal Reserve (FRED), forecasts what comes next, and lets you throw a shock at it to see what happens.
 
-I built this during my machine learning internship at MNIT Jaipur (June–July 2025). My part was the data pipeline and the dashboard, and I demoed the progress to my mentors every week. The forecasting models were developed under a senior mentor's guidance.
+It comes from my machine learning internship at MNIT Jaipur (June–July 2025). I did the data pipeline and the dashboard, and demoed the progress to my mentors every week. The forecasting models were developed under a senior mentor's guidance.
 
 ![A what-if shock test in the dashboard](docs/images/shock-test.png)
 <sub>A what-if test. The green line is the normal forecast and the red line shows what happens after a sudden +29% shock in the first month.</sub>
@@ -11,10 +11,10 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 - It fetches eight monthly indicators from the FRED API, going back to 2000: unemployment rate, consumer spending, PCE price growth, retail sales, consumer sentiment, personal income, disposable income and apparel CPI.
 - You can pick one of three models: Random Forest, XGBoost or LSTM. Each one predicts next month from the previous six.
-- Every forecast is scored against a simple baseline, "next month = this month", so you can see whether the model actually helps.
+- Every forecast is scored against a simple baseline, "next month = this month", so you can see if the model actually helps.
 - For the two tree models, a chart shows which past months mattered most to the prediction.
 - A slider adds a sudden shock of up to ±50% so you can see how the forecast reacts.
-- If FRED doesn't return an indicator, the app fills the gap with synthetic demo data so it keeps running, and shows a warning that names the affected indicators and the reason.
+- If FRED doesn't return an indicator, the app fills in with synthetic demo data so it keeps running. It also warns you which indicators are affected and why.
 
 ## Screenshots
 
@@ -22,7 +22,7 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 ![Start screen with the live data feed table](docs/images/live-data-feed.png)
 
-**Forecast view.** The model's error sits next to the baseline's, so you can tell at a glance whether the model is earning its keep.
+**Forecast view.** The model's error sits right next to the baseline's, so you can see if the model is worth using.
 
 ![Forecast view with model error, baseline error and next-month prediction](docs/images/forecast.png)
 
@@ -30,7 +30,7 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 <img src="docs/images/controls.png" alt="Sidebar controls for indicator, model and forecast length" width="380"> <img src="docs/images/stress-test-controls.png" alt="Shock slider and Run Forecast button" width="380">
 
-> **About these screenshots:** they come from an early run where FRED didn't return some of the series, so the app was drawing its built-in demo data for them. You can see the side effect on the start screen, where each month appears twice. The layout is exactly what you'll see, but with a working API key the lines follow the real indicator. That run is why the app now gives each month one row and warns you whenever demo data is in use.
+> **About these screenshots:** these are from an early run where FRED didn't return some of the series, so part of what you see is demo data. That's also why each month shows up twice on the start screen. I fixed that after this run: every month now gets one row, and the app warns you whenever it's using demo data. The layout is the same, but with a working API key the lines follow the real indicator.
 
 ## How it works
 
@@ -42,13 +42,13 @@ I built this during my machine learning internship at MNIT Jaipur (June–July 2
 
 ## Good to know
 
-- Each indicator is forecast from its own history only. The other seven are not used as inputs.
-- Longer forecasts build on earlier predictions, so the error grows the further out you go.
+- Each indicator is forecast from its own history only. The other seven aren't used.
+- Longer forecasts are built on earlier predictions so the error grows the further out you go. Don't trust month 24 too much.
 - The app needs a FRED API key to start. Keys are free and take a minute to get.
 
 ## From development
 
-A few snapshots from while the project was being built.
+A few snapshots from while it was being built.
 
 **Data collector, early run.** Every series reports that it needs a FRED API key and falls back to demo data. The key in the editor is covered.
 
