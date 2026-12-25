@@ -38,11 +38,11 @@ It comes from my machine learning internship at MNIT Jaipur (June–July 2025). 
 2. **Window.** The indicator you pick is scaled to a 0–1 range and cut into six-month windows. Each window is used to predict the month that follows it.
 3. **Split by time.** The most recent 10% of months are held back for testing. The split is chronological, so the model never sees the future while it trains.
 4. **Train and score.** The model you choose is trained and scored with RMSE, side by side with the "next month = this month" baseline.
-5. **Forecast.** The model predicts up to 24 months ahead, feeding each prediction back in as input for the next one. If you set a shock, it is applied to the first forecast month so you can watch it carry forward.
+5. **Forecast.** The model predicts up to 24 months ahead, feeding each prediction back in as input for the next one. If you set a shock, it's applied to the first forecast month so you can watch it carry forward.
 
 ## Good to know
 
-- Each indicator is forecast from its own history only. The other seven aren't used.
+- Each indicator is forecasted from its own history only, the other seven aren't used.
 - Longer forecasts are built on earlier predictions so the error grows the further out you go. Don't trust month 24 too much.
 - The app needs a FRED API key to start. Keys are free and take a minute to get.
 
